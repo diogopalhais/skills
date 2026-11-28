@@ -1,10 +1,11 @@
-// Builds a full logo set from a deterministic hashvatar avatar (https://www.hashvatar.com/).
-// The same string always gives the same avatar.
+// Builds a full logo set: a deterministic hashvatar avatar (https://www.hashvatar.com/) as the
+// background, with a shapes.gallery shape on top as the logo. The same string always gives the same avatar.
 //
 //   node build.mjs <logo.json> [--out <folder>]
 //
-// Config: { name, hash?, mode?: "gradient" | "dither", shape?: "circle" | "squircle" | "square" | <shapes.gallery number>,
-//           tones?: [hex...], cells?: number, tagline?, palette?: { fg, bg, dark: { fg, bg } }, out? }
+// Config: { name, hash?, mode?: "gradient" | "dither", container?: "circle" | "squircle" | "square",
+//           shape?: <shapes.gallery number>, shapeScale?, shapeColor?, shapeTransform?,
+//           tones?: [hex...], cells?: number, tagline?, palette?: { fg, bg, dark: { fg, bg } }, themeColor?, out? }
 import { createCanvas } from '@napi-rs/canvas';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -36,10 +37,12 @@ if (!cfg.name) throw new Error('name is required');
 const hash = cfg.hash ?? cfg.name;
 const mode = cfg.mode ?? 'gradient';
 if (!['gradient', 'dither'].includes(mode)) throw new Error(`mode must be gradient or dither, got ${mode}`);
-const shape = cfg.shape ?? (mode === 'dither' ? 'square' : 'circle');
+const container = cfg.container ?? 'squircle';
+const shape = cfg.shape ?? null; // a shapes.gallery number; null gives the avatar alone
+if (shape !== null && !Number.isInteger(shape)) throw new Error(`shape must be a shapes.gallery number, got ${shape}`);
+const shapeScale = cfg.shapeScale ?? 0.58;
 const tones = cfg.tones;
 const cells = cfg.cells ?? 20;
-const gallery = typeof shape === 'number';
 
 // --- Helpers --------------------------------------------------------------------------
 const fonts = new Map();
@@ -127,44 +130,56 @@ function avatarInner(px, one) {
   return one ? `<path d="${d}" fill="${one}"/>` : `<rect width="${VB}" height="${VB}" fill="${colors[1]}"/><path d="${d}" fill="${colors[0]}"/>`;
 }
 
-// --- The shape (mask) -----------------------------------------------------------------
-function shapeElement() {
-  if (shape === 'circle') return `<circle cx="128" cy="128" r="128" fill="#fff"/>`;
-  if (shape === 'square') return `<rect width="${VB}" height="${VB}" fill="#fff"/>`;
-  if (shape === 'squircle') {
+// --- The container (the avatar's outline) and the logo shape on top ---------------------
+function containerElement(fill) {
+  if (container === 'circle') return `<circle cx="128" cy="128" r="128" fill="${fill}"/>`;
+  if (container === 'square') return `<rect width="${VB}" height="${VB}" fill="${fill}"/>`;
+  if (container === 'squircle') {
     const n = 5, pts = [];
     for (let i = 0; i < 160; i++) {
       const t = (i / 160) * 2 * Math.PI, c = Math.cos(t), s = Math.sin(t);
       pts.push(`${(128 + 128 * Math.sign(c) * Math.abs(c) ** (2 / n)).toFixed(2)} ${(128 + 128 * Math.sign(s) * Math.abs(s) ** (2 / n)).toFixed(2)}`);
     }
-    return `<path d="M${pts.join('L')}Z" fill="#fff"/>`;
+    return `<path d="M${pts.join('L')}Z" fill="${fill}"/>`;
   }
-  if (gallery) {
-    const cache = join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'dp-logo', 'shapes');
-    const file = join(cache, `shape-${shape}.svg`);
-    if (!existsSync(file)) throw new Error(`${file} is missing. Run the dp-logo skill's scripts/shapes.mjs first.`);
-    return readFileSync(file, 'utf8').replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replaceAll('"FG"', '"#fff"');
-  }
-  throw new Error(`shape must be circle, squircle, square or a shapes.gallery number, got ${shape}`);
+  throw new Error(`container must be circle, squircle or square, got ${container}`);
 }
-const SHAPE = shapeElement();
+const SHAPE_BODY = (() => {
+  if (shape === null) return null;
+  const cache = join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'dp-logo', 'shapes');
+  const file = join(cache, `shape-${shape}.svg`);
+  if (!existsSync(file)) throw new Error(`${file} is missing. Run the dp-logo skill's scripts/shapes.mjs first.`);
+  return readFileSync(file, 'utf8').replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+})();
+/** The logo shape in one color, centered at `k` of the 256 box. `shapeTransform` (for example a rotation) changes it first. */
+function placedShape(k, fill) {
+  if (!SHAPE_BODY) return '';
+  const off = (VB * (1 - k)) / 2;
+  const inner = SHAPE_BODY.replaceAll('"FG"', `"${fill}"`);
+  return `<g transform="translate(${off} ${off}) scale(${k})">${cfg.shapeTransform ? `<g transform="${cfg.shapeTransform}">${inner}</g>` : inner}</g>`;
+}
+// A larger logo shape at favicon sizes, so it still reads at 16 and 32 px.
+const scaleFor = (px) => (px <= 48 ? Math.max(shapeScale, 0.7) : shapeScale);
 let maskId = 0;
-/** The mark: the avatar cut to the shape. `px` is the rendered size; `one` draws it in one color. */
+/**
+ * The mark: the avatar cut to the container, with the logo shape on top. `px` is the rendered size.
+ * With `one`, it is the container in one color with the logo shape cut out.
+ */
 function markBody(px, one) {
   const id = `s${maskId++}`;
-  return `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${VB}" height="${VB}">${SHAPE}</mask></defs><g mask="url(#${id})">${avatarInner(px, one)}</g>`;
+  if (one) {
+    return `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${VB}" height="${VB}">${containerElement('#fff')}${placedShape(scaleFor(px), '#000')}</mask></defs><rect width="${VB}" height="${VB}" fill="${one}" mask="url(#${id})"/>`;
+  }
+  return `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${VB}" height="${VB}">${containerElement('#fff')}</mask></defs><g mask="url(#${id})">${avatarInner(px)}</g>${placedShape(scaleFor(px), shapeColor)}`;
 }
 const nestMark = (x, y, size, one) =>
   `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 ${VB} ${VB}">${markBody(size, one)}</svg>`;
 const markSvg = (px, one) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB} ${VB}">${markBody(px, one)}</svg>`;
 
-// App icons: circle, squircle and square fill the whole tile with the avatar (the platform crops it).
-// A shapes.gallery shape sits on a tile, so its outline stays visible.
-function tile(px, scale = 0.62) {
-  if (!gallery) return svgDoc(px, px, `<svg width="${px}" height="${px}" viewBox="0 0 ${VB} ${VB}">${avatarInner(px)}</svg>`);
-  const m = px * scale;
-  return svgDoc(px, px, `<rect width="${px}" height="${px}" fill="${pal.icon}"/>${nestMark((px - m) / 2, (px - m) / 2, m)}`);
-}
+// App icons, the maskable icon and the social avatar: the avatar edge to edge (the platform crops it),
+// with the logo shape at scale `k`.
+const tile = (px, k = shapeScale) =>
+  svgDoc(px, px, `<svg width="${px}" height="${px}" viewBox="0 0 ${VB} ${VB}">${avatarInner(px)}${placedShape(k, shapeColor)}</svg>`);
 
 // --- Palette for the name and backgrounds -----------------------------------------------
 // The avatar has its own colors. The palette only sets the text and background colors around it.
@@ -179,8 +194,40 @@ pal.dark = {
   fg: cfg.palette?.dark?.fg ?? pal.bg,
   bg: cfg.palette?.dark?.bg ?? INK,
 };
-pal.icon = cfg.appIcon?.tile ?? pal.dark.bg;
-const themeColor = cfg.themeColor ?? (gallery ? pal.icon : colors[0]);
+const themeColor = cfg.themeColor ?? colors[0];
+
+// Relative luminance and contrast for raw pixels.
+const lumOf = (r, g, b) => [r, g, b].map((v) => v / 255)
+  .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  .reduce((acc, c, i) => acc + c * [0.2126, 0.7152, 0.0722][i], 0);
+const lumHex = (h) => lumOf(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+const ratio = (l1, l2) => (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+// The logo shape's color: the paper or the ink color, whichever stands out more from the avatar pixels
+// under the shape. The score is the contrast that 90% of those pixels reach.
+const N = 128;
+const under = (() => {
+  if (!SHAPE_BODY) return [];
+  const render = (body) => new Resvg(svgDoc(N, N, `<svg width="${N}" height="${N}" viewBox="0 0 ${VB} ${VB}">${body}</svg>`), { font: { loadSystemFonts: false } }).render().pixels;
+  const av = render(avatarInner(N));
+  const sh = render(placedShape(shapeScale, '#ffffff'));
+  const lums = [];
+  for (let i = 0; i < N * N; i++) if (sh[i * 4 + 3] > 200) lums.push(lumOf(av[i * 4], av[i * 4 + 1], av[i * 4 + 2]));
+  return lums;
+})();
+const shapeScore = (color) => {
+  if (!under.length) return Infinity;
+  const l = lumHex(color);
+  const rs = under.map((u) => ratio(l, u)).sort((a, b) => a - b);
+  return Math.round(rs[Math.floor(rs.length * 0.1)] * 100) / 100;
+};
+// Prefer the palette colors; use white or near-black only when neither reaches 3:1.
+const best = (cands) => cands.map((c) => [c, shapeScore(c)]).sort((a, b) => b[1] - a[1])[0];
+const shapeColor = cfg.shapeColor ?? (() => {
+  const brand = best([pal.bg, pal.fg]);
+  if (brand[1] >= 3) return brand[0];
+  const plain = best(['#ffffff', '#111111']);
+  return plain[1] > brand[1] ? plain[0] : brand[0];
+})();
 
 // The mark's edge color decides whether it stands out from a background: average the opaque
 // pixels within 6% of the shape's outline.
@@ -205,6 +252,7 @@ const edge = edgeColor();
 // (favicon.svg: in dark mode only; favicon.ico: always, because it cannot follow the theme).
 const favTile = cfg.faviconTile ?? contrast(edge, '#2b2b2b') < 3;
 const contrastReport = [
+  ...(SHAPE_BODY ? [['logo shape on the avatar (90% of pixels)', shapeColor, '(avatar)', 3, shapeScore(shapeColor)]] : []),
   ['name on light background', pal.fg, pal.bg, 4.5],
   ['name on dark background', pal.dark.fg, pal.dark.bg, 4.5],
   ['mark edge on light background', edge, pal.bg, 3],
@@ -213,9 +261,9 @@ const contrastReport = [
   favTile
     ? ['mark edge on its favicon tile (dark tab)', edge, pal.bg, 3]
     : ['mark edge on dark browser tab', edge, '#2b2b2b', 3],
-].map(([what, a, b, min]) => {
-  const ratio = contrast(a, b);
-  return { what, a, b, ratio, min, ok: ratio >= min };
+].map(([what, a, b, min, given]) => {
+  const r = given ?? contrast(a, b);
+  return { what, a, b, ratio: r, min, ok: r >= min };
 });
 
 // --- Write the files ------------------------------------------------------------------
@@ -260,9 +308,9 @@ write('favicon.ico', await pngToIco([16, 32, 48].map((px) => png(favTile ? tiled
 write('apple-touch-icon.png', png(tile(180), 180)); // opaque; iOS rounds the corners
 write('icon-192.png', png(tile(192), 192));
 write('icon-512.png', png(tile(512), 512));
-write('icon-mask.png', png(tile(512, 0.5), 512)); // a texture can fill the whole maskable icon; a shape stays in the safe circle
+write('icon-mask.png', png(tile(512, Math.min(shapeScale, 0.5)), 512)); // the logo shape stays inside the 80% safe circle
 write('app-icon-1024.png', png(tile(1024), 1024)); // App Store: opaque, square corners
-write('social-avatar.png', png(tile(400, 0.55), 400)); // survives a circle crop
+write('social-avatar.png', png(tile(400, Math.min(shapeScale, 0.55)), 400)); // survives a circle crop
 
 { // Open Graph image (1200x630)
   const W = 1200, H = 630, M = 96, size = 168;
@@ -308,7 +356,9 @@ write('head.html', [
   const txt = (f, s, x, y, size, fill) => `<path d="${textPath(f, s, x, y, size).d}" fill="${fill}"/>`;
   let y = 20, s = '';
   s += txt(nameFont, cfg.name, X, y + 18, 20, '#111'); y += 28;
-  s += txt(regFont, `hash "${hash}" · ${mode} · ${shape}${tones ? ` · tones ${tones.join(' ')}` : ''}`, X, y + 12, 11, GRAY); y += 26;
+  s += txt(regFont, `hash "${hash}" · ${mode} · ${container}${shape !== null ? ` · shape ${shape}` : ''}`, X, y + 12, 11, GRAY); y += 18;
+  if (tones) { s += txt(regFont, `tones ${tones.join(' ')}`, X, y + 12, 11, GRAY); y += 18; }
+  y += 8;
   const half = (IW - 12) / 2;
   for (const [i, bg] of [pal.bg, pal.dark.bg].entries()) {
     s += `<rect x="${X + i * (half + 12)}" y="${y}" width="${half}" height="${half}" fill="${bg}"/>`;
@@ -318,7 +368,7 @@ write('head.html', [
   const q = (IW - 36) / 4;
   const icons = [
     ['app icon', `<svg x="0" y="0" width="${q}" height="${q}" viewBox="0 0 1024 1024"><clipPath id="r"><rect width="1024" height="1024" rx="229"/></clipPath><g clip-path="url(#r)">${tile(1024).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></svg>`],
-    ['maskable', `<svg x="0" y="0" width="${q}" height="${q}" viewBox="0 0 512 512"><clipPath id="c"><circle cx="256" cy="256" r="256"/></clipPath><g clip-path="url(#c)">${tile(512, 0.5).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></svg>`],
+    ['maskable', `<svg x="0" y="0" width="${q}" height="${q}" viewBox="0 0 512 512"><clipPath id="c"><circle cx="256" cy="256" r="256"/></clipPath><g clip-path="url(#c)">${tile(512, Math.min(shapeScale, 0.5)).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></svg>`],
     ['one color', `<rect width="${q}" height="${q}" fill="#fff" stroke="#e5e5e5"/>${nestMark(q * 0.2, q * 0.2, q * 0.6, '#000000')}`],
     ['one color', `<rect width="${q}" height="${q}" fill="#000"/>${nestMark(q * 0.2, q * 0.2, q * 0.6, '#ffffff')}`],
   ];
@@ -353,6 +403,6 @@ write('head.html', [
   write('preview.png', png(svgDoc(W, y + 16, `<rect width="${W}" height="${y + 16}" fill="#fff"/>${s}`), W * 2));
 }
 
-const report = { name: cfg.name, hash, mode, shape, tones: tones ?? null, avatarColors: colors, palette: pal, themeColor, faviconTile: favTile, out: OUT, contrast: contrastReport, files };
+const report = { name: cfg.name, hash, mode, container, shape, shapeScale, shapeColor, shapeTransform: cfg.shapeTransform ?? null, tones: tones ?? null, avatarColors: colors, palette: pal, themeColor, faviconTile: favTile, out: OUT, contrast: contrastReport, files };
 write('report.json', JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ out: OUT, files: files.length, contrastFailures: contrastReport.filter((r) => !r.ok) }, null, 2));
