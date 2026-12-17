@@ -7,7 +7,8 @@
  *   node record.mjs <scene.mjs> [options]
  *
  *   --url <url>          the site (else the scene's own options.url)
- *   --out <file.mp4>     where the video goes (default: videos/<scene name>.mp4)
+ *   --out <file.mp4>     where the video goes (default: video-output/<scene name>.mp4, in the
+ *                        current folder: the project's root, where git ignores it)
  *   --format <f>         16:9 (1920×1080, default), 1:1 (1080×1080) or 4:5 (1080×1350)
  *   --window <w>         dark (default), light, or none: the site alone, filling the video
  *   --wallpaper <a,b,c>  the wallpaper's colours, up to four (default: blue, teal, coral)
@@ -103,7 +104,7 @@ const DENSITY = (given.supersample ?? !given['no-supersample']) && !DRAFT ? 2 : 
 if (!given.url) throw new Error('no URL: pass --url, or export options.url from the scene');
 const BASE = String(given.url).replace(/\/$/, '');
 const HOST = new URL(BASE).host;
-const OUT = resolve(given.out ?? join('videos', `${basename(scenePath).replace(/\.m?js$/, '')}${DRAFT ? '.draft' : ''}.mp4`));
+const OUT = resolve(given.out ?? join('video-output', `${basename(scenePath).replace(/\.m?js$/, '')}${DRAFT ? '.draft' : ''}.mp4`));
 const WALLPAPER = (Array.isArray(given.wallpaper) ? given.wallpaper : String(given.wallpaper ?? '#3b5bf0,#4fb8c4,#ef6a4f').split(',')).map((c) => c.trim());
 
 // The window: its content box (where the page is drawn) centred in the video, under a 52px

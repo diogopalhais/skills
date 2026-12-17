@@ -39,7 +39,7 @@ export default async function (v) {
 
 ## Rules
 
-- **Never commit a video.** Videos go to `videos/` (the default), and that folder goes in the repo's `.gitignore`. Scene files may be committed; they are small and describe the steps.
+- **Nothing of this skill goes in the project's history.** The skill is mine, not the project's. Its scenes and videos live in `video-output/` at the project's root: scenes in `video-output/scenes/`, videos and contact sheets beside them. Git must ignore that folder: if the project's `.gitignore` does not list `video-output/`, add that one line and tell me. It is the only change this skill makes to a project. Do not use `videos/`: a site may keep its own videos there.
 - **Do not post or upload the video anywhere.** Give me the path.
 - **Watch what is on screen.** A video shows live data as it is. Before I post it, tell me anything that would embarrass me or should stay private: a low counter, personal data, a staging banner, an error.
 - **Draft first, final on my OK.** Every recording starts as a draft (`--draft`). Show me the draft and change it until I say it is right. Only then render the final video, with the same scene and the same options, without `--draft`.
@@ -48,16 +48,18 @@ export default async function (v) {
 
 ## Steps
 
-### 0. Set up (first use only)
+### 0. Set up (every run, from the project's root)
 
 ```bash
 S="${CLAUDE_SKILL_DIR}/scripts"
 [ -d "$S/node_modules" ] || npm ci --prefix "$S"
-which ffmpeg || echo "ffmpeg missing: brew install ffmpeg"
+which ffmpeg >/dev/null || echo "ffmpeg missing: brew install ffmpeg"
 (cd "$S" && npx playwright-core install chromium-headless-shell)
+mkdir -p video-output/scenes
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 && ! git check-ignore -q video-output/ && echo "git does not ignore video-output/"
 ```
 
-The last line downloads the browser that matches the skill's Playwright into Playwright's cache. It does nothing when the browser is already there. Ask before you run `brew install ffmpeg`.
+The packages and the browser install only on the first run. The browser is the one that matches the skill's Playwright, and goes into Playwright's cache. Ask before you run `brew install ffmpeg`. If git does not ignore `video-output/`, add the line `video-output/` to the project's `.gitignore` (see the rules) before you record.
 
 ### 1. Agree the brief
 
@@ -75,7 +77,7 @@ Note what each step sets off and how long it runs (a transition's duration, a pa
 
 ### 3. Write the scene
 
-- **Where:** in the site's repo when it is mine, in `scripts/video-scenes/<name>.mjs`. Put what several scenes share (URL, wallpaper, helper steps) in a `site.mjs` beside them. Otherwise use a scratch folder.
+- **Where:** `video-output/scenes/<name>.mjs`, at the project's root (or in the current folder, when there is no project). Look there first: scenes from earlier runs can be reused or changed. Put what several scenes share (URL, wallpaper, helper steps) in a `site.mjs` beside them, and import it with `./site.mjs`.
 - **Entrances:** record them whole. The first frame is the page before its entrance (often just its background), so the video shows the whole animation, not its middle. Hold the end for a moment after the last part of the entrance has finished. Use `open(path, { skip })` only when I ask to cut the start.
 - **Pace:** cursor moves of 0.4 to 1.1 seconds; after a click, wait for its animation to finish and then about half a second more; at the end, hold the last state for 1 to 1.5 seconds.
 - **Popovers and menus** that stay open after a choice: close them (`v.press('Escape')`), as a visitor would.
@@ -83,10 +85,10 @@ Note what each step sets off and how long it runs (a transition's duration, a pa
 ### 4. Record a draft, check it, and show it
 
 ```bash
-node "$S/record.mjs" scripts/video-scenes/<name>.mjs --draft
+node "$S/record.mjs" video-output/scenes/<name>.mjs --draft
 ```
 
-A draft has the same layout, steps and timing as the final video, so what I approve is what the final shows. It is faster because it is smaller and simpler to make: two thirds of the size (1280×720 for 16:9), 30 fps, JPEG frames at quality 85, and a fast encoder (x264 `veryfast`, CRF 20). A 5-second entrance takes about 8 seconds as a draft, and about 80 seconds as a final video. It goes to `videos/<name>.draft.mp4`, so a final video is never overwritten, and it always writes the contact sheet.
+A draft has the same layout, steps and timing as the final video, so what I approve is what the final shows. It is faster because it is smaller and simpler to make: two thirds of the size (1280×720 for 16:9), 30 fps, JPEG frames at quality 85, and a fast encoder (x264 `veryfast`, CRF 20). A 5-second entrance takes about 8 seconds as a draft, and about 80 seconds as a final video. It goes to `video-output/<name>.draft.mp4`, so a final video is never overwritten, and it always writes the contact sheet.
 
 Options: `--url` (else the scene's `options.url`; use the dev server to record work in progress), `--out`, `--format 16:9|1:1|4:5`, `--window dark|light|none`, `--wallpaper "#a,#b,#c"`, `--width` (the page's layout width), `--no-supersample`, `--fps`, `--sheet`.
 
@@ -100,7 +102,7 @@ The contact sheet (`<video>.sheet.png`) holds nine frames, from the first to the
 - Read the sheet. Is the first frame from before the animation? Is every step there, in the window, with nothing cut off? Does the last frame hold the final state?
 - Expect 0 jumps. A jump is a cut, a flash or a missing state. A real cut, such as a page load, also counts, so look at where it is before you change anything.
 
-Show me the draft: its path (`open videos/<name>.draft.mp4`) and what it shows, step by step. Change the scene and record a new draft until I say it is right.
+Show me the draft: its path (`open video-output/<name>.draft.mp4`) and what it shows, step by step. Change the scene and record a new draft until I say it is right.
 
 ### 5. On my OK, render the final video and report
 
