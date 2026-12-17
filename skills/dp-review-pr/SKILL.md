@@ -23,6 +23,7 @@ These rules come from earlier reviews. Follow every one.
 - **Stacked PRs:** if the PR's base is another open PR's branch, review only this PR's own diff (against its base), and say where it sits in the stack.
 - **Long commands:** give every long command a timeout. Do not rerun something CI already ran and passed on the same head commit; use the CI result as evidence and spend local time on what CI does not cover.
 - **Write in plain English.** Lead with the verdict. Use single verbs, not phrasal verbs, and no idioms.
+- **Report only problems and doubts.** Be concise. Report what is wrong, or what you could not confirm. Do not list checks that passed, claims that held, or code that works as expected. When everything is fine, say so in one line.
 
 ## Steps
 
@@ -73,7 +74,7 @@ Run in the worktree. Choose the checks the diff needs:
 Also:
 - Check every claim in the PR description ("fixes X", "no behavior change", "covered by tests") against the code or a command.
 - For failing CI, read the log (`gh run view <run-id> --log-failed`) and say whether this PR causes the failure or it already exists on the base.
-- Record each command you ran and its result. This list goes into the review.
+- Keep the command output as evidence for your own findings. Report a check only when it failed, or when you skipped it and that leaves a real doubt.
 
 ### 5. Classify and calibrate
 
@@ -92,16 +93,21 @@ Pick the review event:
 
 ### 6. Show me the review and wait
 
-Show this, then stop and wait for my answer:
+Show this, and keep it short:
 
 1. **Verdict line:** the proposed event and one sentence on why.
-2. **Findings table:** level, `file:line`, the finding, the evidence.
-3. **Checks run:** each command with pass or fail. List any skipped checks with the reason.
-4. **Re-review status** (re-reviews only): each earlier thread, addressed or not addressed.
+2. **Findings table** (only if there are findings): level, `file:line`, the finding, the evidence in a few words.
+3. **Doubts** (only if any): failed checks, and skipped checks that leave a real doubt, one line each.
+4. **Re-review status** (re-reviews only): list only the earlier threads that are not addressed. If all are addressed, say "All N earlier threads addressed."
 5. **Draft review:** the review body and each inline comment, exactly as they will be posted.
-6. **Slack:** the review-request messages found (see step 8), with links. Say that each one gets a ✅ only if the review is posted as APPROVE. If none are found, say so.
+6. **Slack:** one line: the review-request message found (with link), or "No Slack request found."
 
-I may edit, drop, or change the level of findings. Apply my changes and show only what changed. Post only after I confirm.
+Then ask for my decision with `AskUserQuestion`. Do not ask me to type a reply. Offer the options that fit the verdict, with the proposed one first and marked "(Recommended)":
+- Proposed APPROVE: "Post APPROVE", "Post APPROVE without nits" (only if there are nits), "Post as COMMENT", "Don't post".
+- Proposed REQUEST_CHANGES: "Post REQUEST_CHANGES", "Post as COMMENT", "Don't post".
+- Proposed COMMENT: "Post COMMENT", "Post COMMENT without nits" (only if there are nits), "Don't post".
+
+The "Other" option, which the tool adds on its own, is where I type edits. If I pick "Other", apply my edits, show only what changed, and ask again with the same options. Post only after I pick a post option. If I pick "Don't post", clean up (step 9) and stop.
 
 ### 7. Post the GitHub review
 
@@ -124,8 +130,8 @@ gh api -X POST repos/<owner>/<repo>/pulls/<n>/reviews --input "$TMPDIR/dp-review
 
 - Use the head commit from the context. If the head changed since step 1, stop, tell me, and redo the review for the new commits.
 - Inline comments must point at lines in the diff. If GitHub rejects a line (HTTP 422), move that comment into the review body under its file and line, and post again.
-- **Review body format:** the verdict in one sentence, then "Checked:" with the commands run and their results, then the blockers if any. Do not repeat the inline comments.
-- **Inline comment format:** start with the level in bold (`**Blocker:**`, `**Should fix:**`, `**Nit:**`). Then say what is wrong, why it matters, and the fix. Use a GitHub ```suggestion block when the fix is small and exact.
+- **Review body format:** the verdict in one sentence. Then, only if needed, the findings that cannot sit on a diff line. No list of passing checks. Do not repeat the inline comments.
+- **Inline comment format:** start with the level in bold (`**Blocker:**`, `**Should fix:**`, `**Nit:**`). Then, in one to three sentences, say what is wrong and the fix. Add why it matters only when it is not obvious. Use a GitHub ```suggestion block when the fix is small and exact.
 - If approval fails (for example, missing permission), report the exact error. Do not fall back to another event without asking.
 - After posting, read back the review (`gh api repos/<owner>/<repo>/pulls/<n>/reviews --jq '.[-1] | {state, html_url}'`) and report the actual state: APPROVED, CHANGES_REQUESTED, or COMMENTED.
 
@@ -155,8 +161,7 @@ Report each message you marked, with its channel and link. If none were found, s
 ${CLAUDE_SKILL_DIR}/scripts/worktree.sh remove <localClone> <number>
 ```
 
-Final message:
-- The answer: what was posted, for example "Posted APPROVE on giano#340 with 2 inline comments."
-- A link to the review.
-- The Slack messages marked with ✅, or why none were marked (no request found, or the review was not an approval).
-- Anything skipped or left open.
+Final message, two or three lines at most:
+- What was posted, with the link, for example "Posted APPROVE on giano#340 with 2 inline comments: <link>".
+- The Slack message marked with ✅, or why none was marked.
+- Anything left open, only if there is something.
