@@ -51,7 +51,7 @@ export default async function (v) {
 ### 0. Set up (first use only)
 
 ```bash
-S="/Users/diogopalhais/.claude/skills/dp-site-video/scripts"
+S="${CLAUDE_SKILL_DIR}/scripts"
 [ -d "$S/node_modules" ] || npm ci --prefix "$S"
 which ffmpeg || echo "ffmpeg missing: brew install ffmpeg"
 (cd "$S" && npx playwright-core install chromium-headless-shell)
