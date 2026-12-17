@@ -1,0 +1,8 @@
+{
+  "name": "dp-website-check-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "linkedom": "0.18.15"
+  }
+}
