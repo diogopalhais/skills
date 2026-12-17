@@ -13,6 +13,7 @@ A skill is a folder in `skills/` with a `SKILL.md`: what the skill is for, its r
 | [`dp-outstanding-prs`](skills/dp-outstanding-prs/SKILL.md) | Lists every open PR, in any repo, that waits on me: to review, reply, fix or merge. | `gh`, `jq` |
 | [`dp-website-check`](skills/dp-website-check/SKILL.md) | Checks a website against the [specification.website](https://specification.website) checklist, reports what fails with evidence, then fixes it in the site's code and checks again. | Node.js, `dig` |
 | [`dp-site-video`](skills/dp-site-video/SKILL.md) | Records a website's animations as a smooth 60 fps video to post on X: frame by frame, with a cursor that clicks, in a macOS browser window. A quick draft first; the final video after my OK. | Node.js, `ffmpeg` |
+| [`dp-x-post`](skills/dp-x-post/SKILL.md) | Reads an X post I paste as plain text through [x.txt.mn](https://x.txt.mn/): author, date, likes, text and media links. It only reads; it never posts. | `curl` |
 | [`dp-logo`](skills/dp-logo/SKILL.md) | Designs a minimal logo from [shapes.gallery](https://www.shapes.gallery/) shapes, compares three directions on one board, and exports every file a project needs: SVGs, favicons, app icons, an Open Graph image and a web manifest. | Node.js |
 | [`dp-logo-hash`](skills/dp-logo-hash/SKILL.md) | Makes a logo from a [hashvatar](https://www.hashvatar.com/), a background that is always the same for the same name, with a shapes.gallery shape on top. It exports the same files as `dp-logo`. | Node.js |
 
