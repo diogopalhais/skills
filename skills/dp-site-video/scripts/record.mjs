@@ -278,8 +278,18 @@ async function record() {
     if (ring) ring.t = Math.min(1, ring.t + step / 350);
     await page.evaluate(({ x, y, ring }) => window.__cursor?.(x, y, ring && ring.t < 1 ? ring : null), { ...cursor, ring });
     // (taken either way, so the page draws as it would for a kept one)
-    const image = await page.screenshot({ type: 'jpeg', quality: DRAFT ? 85 : 94 });
+    const shoot = () => page.screenshot({ type: 'jpeg', quality: DRAFT ? 85 : 94 });
+    let image = await shoot();
     if (!keep) return;
+    // Chrome draws a page in tiles, and on a heavy frame (a large page scaling, at a final
+    // video's size) a screenshot can catch some not drawn yet: a dark patch for one frame.
+    // With the page's time held, nothing else changes between two screenshots, so two alike
+    // mean every tile is drawn (at most six tries)
+    for (let tries = 0; tries < 5; tries++) {
+      const again = await shoot();
+      if (again.equals(image)) break;
+      image = again;
+    }
     if (!ffmpeg.stdin.write(image)) await new Promise((r) => ffmpeg.stdin.once('drain', r));
     frames++;
     if (frames % FPS === 0) process.stdout.write(`\r${frames / FPS}s recorded`);
