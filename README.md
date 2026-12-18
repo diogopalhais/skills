@@ -13,6 +13,7 @@
 - [**dp-task**](skills/dp-task/SKILL.md) ![stable](https://img.shields.io/badge/stable-2ea44f) Takes a ticket from plan to green PRs, and stops for your OK before anything is announced.
 - [**dp-review-pr**](skills/dp-review-pr/SKILL.md) ![stable](https://img.shields.io/badge/stable-2ea44f) Reviews a pull request, and proves each finding with command output.
 - [**dp-outstanding-prs**](skills/dp-outstanding-prs/SKILL.md) ![stable](https://img.shields.io/badge/stable-2ea44f) Lists the open PRs, in any repo, that wait on you.
+- [**dp-taste**](skills/dp-taste/SKILL.md) ![experimental](https://img.shields.io/badge/experimental-e3a008) Rules for how interfaces look, move and behave, applied while building and checked in reviews. You add rules over time.
 
 ### Small tools for the agent
 
@@ -56,3 +57,4 @@ Some skills need `gh`, `jq`, Node.js or `ffmpeg`. Each skill's page says which, 
   - [hashvatar](https://www.hashvatar.com/) by Médhy Chabour (`dp-logo`), MIT license.
   - The [specification.website](https://specification.website) checklist by Joost de Valk (`dp-website-check`).
   - [x.txt.mn](https://x.txt.mn/), a public service that returns X posts as text (`dp-x-post`).
+  - [Short lessons in UI taste](https://www.ashishgogula.in/taste) by Ashish Gogula (`dp-taste`). The rules restate its lessons in my own words and credit each one by number.
