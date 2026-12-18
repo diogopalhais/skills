@@ -1,32 +1,30 @@
 # Skills
 
-[![check](https://github.com/diogopalhais/skills/actions/workflows/check.yml/badge.svg)](https://github.com/diogopalhais/skills/actions/workflows/check.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757)](#install)
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/diogopalhais/skills.svg?workflow=check.yml&variant=secondary&mode=dark"><a href="https://github.com/diogopalhais/skills/actions/workflows/check.yml"><img alt="CI status" src="https://shieldcn.dev/github/ci/diogopalhais/skills.svg?workflow=check.yml&variant=secondary&mode=light"></a></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/license/diogopalhais/skills.svg?variant=secondary&mode=dark"><a href="LICENSE"><img alt="license" src="https://shieldcn.dev/github/license/diogopalhais/skills.svg?variant=secondary&mode=light"></a></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/last-commit/diogopalhais/skills.svg?variant=secondary&mode=dark"><a href="https://github.com/diogopalhais/skills/commits/main"><img alt="last commit" src="https://shieldcn.dev/github/last-commit/diogopalhais/skills.svg?variant=secondary&mode=light"></a></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Claude_Code-plugin.svg?logo=claude&variant=secondary&mode=dark"><a href="#install"><img alt="Claude Code plugin" src="https://shieldcn.dev/badge/Claude_Code-plugin.svg?logo=claude&variant=secondary&mode=light"></a></picture>
 
 [Claude Code](https://docs.claude.com/en/docs/claude-code/skills) skills for tasks I do often, with the rules for how I want them done. They ask before they post or send anything, and they back each claim with evidence.
 
-![stable](https://img.shields.io/badge/stable-2ea44f) used on real work · ![experimental](https://img.shields.io/badge/experimental-e3a008) works, but still changes
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/stable.svg?size=xs&logo=ri:RiCircleFill&logoColor=2ea44f&variant=secondary&mode=dark"><img alt="stable" src="https://shieldcn.dev/badge/stable.svg?size=xs&logo=ri:RiCircleFill&logoColor=2ea44f&variant=secondary&mode=light"></picture> used on real work · <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=dark"><img alt="experimental" src="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=light"></picture> works, but still changes
 
 ### Day-to-day dev work
 
-- [**dp-task**](skills/dp-task/SKILL.md) ![stable](https://img.shields.io/badge/stable-2ea44f) Takes a ticket from plan to green PRs, and stops for your OK before anything is announced.
-- [**dp-review-pr**](skills/dp-review-pr/SKILL.md) ![stable](https://img.shields.io/badge/stable-2ea44f) Reviews a pull request, and proves each finding with command output.
-- [**dp-outstanding-prs**](skills/dp-outstanding-prs/SKILL.md) ![stable](https://img.shields.io/badge/stable-2ea44f) Lists the open PRs, in any repo, that wait on you.
-- [**dp-taste**](skills/dp-taste/SKILL.md) ![experimental](https://img.shields.io/badge/experimental-e3a008) Rules for how interfaces look, move and behave, applied while building and checked in reviews. You add rules over time.
+- [**dp-task**](skills/dp-task/SKILL.md) <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/stable.svg?size=xs&logo=ri:RiCircleFill&logoColor=2ea44f&variant=secondary&mode=dark"><img alt="stable" src="https://shieldcn.dev/badge/stable.svg?size=xs&logo=ri:RiCircleFill&logoColor=2ea44f&variant=secondary&mode=light"></picture> Takes a ticket from plan to green PRs, and stops for your OK before anything is announced.
+- [**dp-review-pr**](skills/dp-review-pr/SKILL.md) <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/stable.svg?size=xs&logo=ri:RiCircleFill&logoColor=2ea44f&variant=secondary&mode=dark"><img alt="stable" src="https://shieldcn.dev/badge/stable.svg?size=xs&logo=ri:RiCircleFill&logoColor=2ea44f&variant=secondary&mode=light"></picture> Reviews a pull request, and proves each finding with command output.
+- [**dp-outstanding-prs**](skills/dp-outstanding-prs/SKILL.md) <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/stable.svg?size=xs&logo=ri:RiCircleFill&logoColor=2ea44f&variant=secondary&mode=dark"><img alt="stable" src="https://shieldcn.dev/badge/stable.svg?size=xs&logo=ri:RiCircleFill&logoColor=2ea44f&variant=secondary&mode=light"></picture> Lists the open PRs, in any repo, that wait on you.
+- [**dp-taste**](skills/dp-taste/SKILL.md) <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=dark"><img alt="experimental" src="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=light"></picture> Rules for how interfaces look, move and behave, applied while building and checked in reviews. You add rules over time.
 
 ### Small tools for the agent
 
-- [**dp-x-post**](skills/dp-x-post/SKILL.md) ![stable](https://img.shields.io/badge/stable-2ea44f) Reads an X post from a pasted link as plain text.
+- [**dp-x-post**](skills/dp-x-post/SKILL.md) <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/stable.svg?size=xs&logo=ri:RiCircleFill&logoColor=2ea44f&variant=secondary&mode=dark"><img alt="stable" src="https://shieldcn.dev/badge/stable.svg?size=xs&logo=ri:RiCircleFill&logoColor=2ea44f&variant=secondary&mode=light"></picture> Reads an X post from a pasted link as plain text.
 
 ### Media generation
 
-- [**dp-site-video**](skills/dp-site-video/SKILL.md) ![experimental](https://img.shields.io/badge/experimental-e3a008) Records a website's animations as a smooth 60 fps video.
-- [**dp-logo**](skills/dp-logo/SKILL.md) ![experimental](https://img.shields.io/badge/experimental-e3a008) Designs a logo from shapes or a hashvatar, and exports every icon a project needs.
+- [**dp-site-video**](skills/dp-site-video/SKILL.md) <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=dark"><img alt="experimental" src="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=light"></picture> Records a website's animations as a smooth 60 fps video.
+- [**dp-logo**](skills/dp-logo/SKILL.md) <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=dark"><img alt="experimental" src="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=light"></picture> Designs a logo from shapes or a hashvatar, and exports every icon a project needs.
 
 ### Website and app audits
 
-- [**dp-website-check**](skills/dp-website-check/SKILL.md) ![stable](https://img.shields.io/badge/stable-2ea44f) Checks a site against a full checklist, then fixes what fails.
+- [**dp-website-check**](skills/dp-website-check/SKILL.md) <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/stable.svg?size=xs&logo=ri:RiCircleFill&logoColor=2ea44f&variant=secondary&mode=dark"><img alt="stable" src="https://shieldcn.dev/badge/stable.svg?size=xs&logo=ri:RiCircleFill&logoColor=2ea44f&variant=secondary&mode=light"></picture> Checks a site against a full checklist, then fixes what fails.
 
 ## Install
 

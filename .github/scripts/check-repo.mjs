@@ -44,7 +44,7 @@ const readme = readFileSync('README.md', 'utf8');
 for (const dir of skills) {
   const item = readme.split('\n').find((l) => l.startsWith('- ') && l.includes(`(skills/${dir}/SKILL.md)`));
   if (!item) fail(`README.md: ${dir} is not in a skills list`);
-  else if (!/img\.shields\.io\/badge\/(stable|experimental)-/.test(item)) fail(`README.md: the line for ${dir} has no stable or experimental badge`);
+  else if (!/shieldcn\.dev\/badge\/(stable|experimental)\.svg/.test(item)) fail(`README.md: the line for ${dir} has no stable or experimental badge`);
 }
 
 // --- Skill pages ----------------------------------------------------------------------------
