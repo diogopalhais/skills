@@ -1,0 +1,39 @@
+{
+  "name": "dp-skills",
+  "owner": { "name": "Diogo Palhais", "url": "https://github.com/diogopalhais" },
+  "metadata": { "description": "Claude Code skills for tasks I do often, with the rules for how I want them done" },
+  "plugins": [
+    {
+      "name": "dp-code",
+      "source": "./",
+      "description": "Work a ticket from start to review, review a pull request with evidence, and list the PRs that wait on you.",
+      "category": "development",
+      "strict": false,
+      "skills": ["./skills/dp-task", "./skills/dp-review-pr", "./skills/dp-outstanding-prs"]
+    },
+    {
+      "name": "dp-web",
+      "source": "./",
+      "description": "Check a website against a full checklist and fix what fails, and record its animations as a smooth video.",
+      "category": "development",
+      "strict": false,
+      "skills": ["./skills/dp-website-check", "./skills/dp-site-video"]
+    },
+    {
+      "name": "dp-reading",
+      "source": "./",
+      "description": "Read X posts as plain text from a pasted link.",
+      "category": "productivity",
+      "strict": false,
+      "skills": ["./skills/dp-x-post"]
+    },
+    {
+      "name": "dp-design",
+      "source": "./",
+      "description": "Experimental: design a minimal logo and export every icon and image file a project needs.",
+      "category": "design",
+      "strict": false,
+      "skills": ["./skills/dp-logo", "./skills/dp-logo-hash"]
+    }
+  ]
+}
