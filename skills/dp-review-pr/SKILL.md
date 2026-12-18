@@ -40,7 +40,7 @@ Then:
 - If `pr.state` is not OPEN, or `pr.isDraft` is true, tell me and ask whether to continue.
 - If the script fails because it cannot resolve the PR (the current folder is not a GitHub repo, or the PR is not in its repo), stop and ask me for the project folder or the full PR reference. Do not guess a repo.
 - If `localClone` is null, the current folder is not a clone of the PR's repo. Stop and ask me which folder to use. Do not search for the repo or clone it yourself.
-- Read the repo's own rules: `AGENTS.md`, `CLAUDE.md`, and `CONTRIBUTING.md` at the clone root, if they exist. Check the PR against them (for Giano: exact pinned versions, `--frozen-lockfile`, lockfile changes committed alone with their manifest change, Conventional Commits, an OpenSpec change for larger work).
+- Read the repo's own rules: `AGENTS.md`, `CLAUDE.md`, and `CONTRIBUTING.md` at the clone root, if they exist. Check the PR against every rule they state, such as pinned dependency versions, lockfile rules, commit message style, or a required plan for larger work. Learn the repo's tools here too: the package manager from its lockfile (`pnpm-lock.yaml`, `package-lock.json`, `yarn.lock`, `bun.lock`), and the lint, typecheck and test commands from `package.json` scripts, a `Makefile`, or the rules files.
 - Read linked issues or the ticket named in the PR body if they define what the PR must do.
 
 ### 2. Decide the scope
@@ -63,8 +63,8 @@ Run in the worktree. Choose the checks the diff needs:
 
 | Changed | Check |
 |---|---|
-| Any code | Install with the frozen lockfile (`pnpm install --frozen-lockfile`), then lint, typecheck and tests for each touched package (`pnpm -F <pkg> typecheck`, `pnpm -F <pkg> test`) |
-| `package.json` or the lockfile | Reinstall and confirm the lockfile does not change (`git diff --exit-code pnpm-lock.yaml`). Confirm exact versions and the repo's release-age rule. |
+| Any code | Install without changing the lockfile (`pnpm install --frozen-lockfile`, `npm ci`, `yarn install --immutable`, or `bun install --frozen-lockfile`), then run the repo's lint, typecheck and tests for each touched package |
+| `package.json` or the lockfile | Reinstall and confirm the lockfile does not change (`git diff --exit-code <lockfile>`). Confirm the versions follow the repo's rules, such as exact pins or a minimum release age. |
 | Helm charts or Kubernetes manifests | Render them (`helm template`) and read the output. If `helm` is not installed, say that the check was skipped. |
 | Dockerfiles or images | Check base image pins and digests. Build only when the change cannot be judged without a build, with a timeout. |
 | CI workflows | Check action pins (commit SHAs), permissions, and triggers. |
@@ -162,6 +162,6 @@ ${CLAUDE_SKILL_DIR}/scripts/worktree.sh remove <localClone> <number>
 ```
 
 Final message, two or three lines at most:
-- What was posted, with the link, for example "Posted APPROVE on giano#340 with 2 inline comments: <link>".
+- What was posted, with the link, for example "Posted APPROVE on api#340 with 2 inline comments: <link>".
 - The Slack message marked with ✅, or why none was marked.
 - Anything left open, only if there is something.
