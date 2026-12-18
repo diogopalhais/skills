@@ -7,6 +7,8 @@ allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/pr-context.sh:*), Bash(${CLAUDE_
 
 # Review a PR
 
+**Needs:** `gh`; the Slack connector to mark the review request.
+
 Input: `$ARGUMENTS`. The first word is the PR. A bare number resolves only against the repo of the current project folder. Any other words are focus notes from the user; give those areas extra attention.
 
 If no PR is given, ask for one and suggest `/dp-outstanding-prs` to find it.

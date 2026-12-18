@@ -3,7 +3,8 @@
 //   node .github/scripts/check-repo.mjs
 //
 // - every skill has a SKILL.md whose front matter has a name equal to its folder and a description
-// - every skill is in the README with a status badge, and in exactly one plugin of the marketplace
+// - every skill is in a README list with a stable or experimental badge, has a **Needs:** line,
+//   and is in exactly one plugin of the marketplace
 // - every plugin's skill paths exist, and every script in a skill's scripts/ is executable
 // - no tracked file holds a blocked name (a work project, client or company). The names come from
 //   the BLOCKED_NAMES environment variable (comma-separated), a repo secret in CI, because the CI
@@ -41,9 +42,15 @@ for (const dir of skills) {
 // --- README --------------------------------------------------------------------------------
 const readme = readFileSync('README.md', 'utf8');
 for (const dir of skills) {
-  const row = readme.split('\n').find((l) => l.startsWith('|') && l.includes(`(skills/${dir}/SKILL.md)`));
-  if (!row) fail(`README.md: ${dir} is not in a skills table`);
-  else if (!/img\.shields\.io\/badge\/status-(stable|experimental)-/.test(row)) fail(`README.md: the row for ${dir} has no status badge`);
+  const item = readme.split('\n').find((l) => l.startsWith('- ') && l.includes(`(skills/${dir}/SKILL.md)`));
+  if (!item) fail(`README.md: ${dir} is not in a skills list`);
+  else if (!/img\.shields\.io\/badge\/(stable|experimental)-/.test(item)) fail(`README.md: the line for ${dir} has no stable or experimental badge`);
+}
+
+// --- Skill pages ----------------------------------------------------------------------------
+for (const dir of skills) {
+  const file = join('skills', dir, 'SKILL.md');
+  if (existsSync(file) && !/^\*\*Needs:\*\* /m.test(readFileSync(file, 'utf8'))) fail(`${file}: no **Needs:** line`);
 }
 
 // --- Marketplace -----------------------------------------------------------------------------

@@ -6,6 +6,8 @@ argument-hint: "[project notes, or a string to hash]"
 
 # Project logo
 
+**Needs:** Node.js.
+
 Input: `$ARGUMENTS`, notes about the project or a string to hash. Work in the current project folder.
 
 ## Choose the style first

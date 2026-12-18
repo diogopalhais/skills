@@ -6,6 +6,8 @@ argument-hint: <ticket code | ticket URL> [notes]
 
 # Work a ticket from start to review
 
+**Needs:** `gh`; a connector for the ticket tracker (such as Notion or Linear), unless the tickets are GitHub issues; the Slack connector to announce. It uses [OpenSpec](https://github.com/Fission-AI/OpenSpec) and `gh stack` when the repo does.
+
 Input: `$ARGUMENTS`. The first word is the ticket: a code such as `ABC-12`, or a link to the ticket. Any other words are notes from me; follow them.
 
 ## Rules

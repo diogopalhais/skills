@@ -4,6 +4,10 @@ description: List every open PR, in any repo, that waits on an action from me (r
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/outstanding-prs.sh), Bash(gh pr view:*), Bash(gh pr checks:*)
 ---
 
+# PRs that wait on me
+
+**Needs:** `gh`, `jq`.
+
 ## Open PRs that involve me
 
 Each line is one PR. `role` is `reviewer` (someone else's PR) or `author` (my PR). `reasons` lists what waits on me; an empty list means the PR waits on someone else. `notes` holds information that does not need an action.

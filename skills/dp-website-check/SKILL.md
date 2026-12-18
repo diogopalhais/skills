@@ -6,6 +6,8 @@ argument-hint: <url> [project folder] [focus: categories or items]
 
 # Check and fix a website
 
+**Needs:** Node.js; `dig` for the DNS checks (without it, those checks are marked manual).
+
 Input: `$ARGUMENTS`. The first word is the site's URL. Then, optionally, the folder of the site's code (default: the current folder, if it is that site's repo) and focus notes (categories or items to check first, or only).
 
 If no URL is given, ask for one.

@@ -4,6 +4,10 @@ description: Read an X (Twitter) post as plain text through x.txt.mn, with its a
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/read-x-post.sh:*)
 ---
 
+# Read an X post
+
+**Needs:** `curl`.
+
 ## What this is for
 
 X pages need JavaScript and a login, so a normal web fetch of an x.com link returns nothing useful. [x.txt.mn](https://x.txt.mn/) returns the post as plain text instead. Use it for every X post link, and do not try a web fetch of x.com first.

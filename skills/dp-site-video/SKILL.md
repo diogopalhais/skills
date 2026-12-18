@@ -6,6 +6,8 @@ argument-hint: <url> [what to show] [16:9 | 1:1 | 4:5] [dark | light | no window
 
 # Record a website as a video
 
+**Needs:** Node.js, `ffmpeg`. The first run also downloads Playwright's headless Chromium.
+
 Input: `$ARGUMENTS`. The first word is the site's URL. Then, optionally: what the video shows (the steps: pages, clicks, animations), the format, and the window's look.
 
 If no URL is given, ask for one.
