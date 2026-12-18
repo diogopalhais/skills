@@ -103,7 +103,7 @@ Every push and pull request runs [these checks](.github/workflows/check.yml), an
 - **Skills, README and plugins:** each skill has valid front matter, a row in the README with a status badge, and a place in exactly one plugin. The plugin marketplace passes `claude plugin validate --strict`. No file names a work project, client or company: the names to block are kept in a repo secret, so the check never prints them.
 - **Shell scripts:** `shellcheck` on every `.sh` file.
 - **Package vulnerabilities:** `npm audit` on each skill's locked packages; it fails on a high or critical vulnerability.
-- **Secret scan:** [gitleaks](https://github.com/gitleaks/gitleaks) on the whole git history.
+- **Secret scan:** [gitleaks](https://github.com/gitleaks/gitleaks) on the new commits of each push and pull request, and on the whole git history every Monday.
 
 The workflow follows GitHub's [security guidance](https://docs.github.com/en/actions/reference/security/secure-use): its token can only read, each action is pinned to a full commit SHA, and Dependabot keeps those pins current. To report a security problem, see [SECURITY.md](SECURITY.md).
 
