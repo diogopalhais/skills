@@ -42,8 +42,7 @@ The skills come in four plugins, one per category, so you can install only the o
 
 | Skill | Status | What it does | Why use it | Needs |
 |---|---|---|---|---|
-| [`dp-logo`](skills/dp-logo/SKILL.md) | ![Experimental](https://img.shields.io/badge/status-experimental-e3a008) | Designs a minimal logo from [shapes.gallery](https://www.shapes.gallery/) shapes, compares three directions on one board, and exports every file a project needs: SVGs, favicons, app icons, an Open Graph image and a web manifest. | You compare directions side by side, then get every icon and image file in one step, with color contrast checked. | Node.js |
-| [`dp-logo-hash`](skills/dp-logo-hash/SKILL.md) | ![Experimental](https://img.shields.io/badge/status-experimental-e3a008) | Makes a logo from a [hashvatar](https://www.hashvatar.com/), a background that is always the same for the same name, with a shapes.gallery shape on top. It exports the same files as `dp-logo`. | A project gets a distinct logo from its name alone, the same every time, with no color choices to make. | Node.js |
+| [`dp-logo`](skills/dp-logo/SKILL.md) | ![Experimental](https://img.shields.io/badge/status-experimental-e3a008) | Designs a minimal logo in one of two styles, then exports every file a project needs: SVGs, favicons, app icons, an Open Graph image and a web manifest. **Shapes:** three directions from [shapes.gallery](https://www.shapes.gallery/) shapes, compared on one board. **Hashvatar:** one logo on a [hashvatar](https://www.hashvatar.com/) background, which is always the same for the same name. | Shapes: you compare directions side by side before you choose. Hashvatar: a distinct logo from the project's name alone, with no color choices to make. Both: every icon and image file in one step, with color contrast checked. | Node.js |
 
 ## What they have in common
 
@@ -123,7 +122,7 @@ The skills and scripts in this repo are under the [MIT license](LICENSE). It doe
 
 ## Third-party material
 
-- **shapes.gallery** (`dp-logo`, `dp-logo-hash`): 72 SVG shapes by Monika Michalczyk. The site calls them free to copy but states no license. The scripts download them into a local cache and never commit them. Ask the author before you use a logo made from them commercially.
-- **hashvatar** (`dp-logo-hash`): by Médhy Chabour, MIT license.
+- **shapes.gallery** (`dp-logo`): 72 SVG shapes by Monika Michalczyk. The site calls them free to copy but states no license. The scripts download them into a local cache and never commit them. Ask the author before you use a logo made from them commercially.
+- **hashvatar** (`dp-logo`, hashvatar style): by Médhy Chabour, MIT license.
 - **specification.website** (`dp-website-check`): the checklist by Joost de Valk. The skill reads it live on every run.
 - **x.txt.mn** (`dp-x-post`): a public service that returns X posts as text. The skill calls it on every run.

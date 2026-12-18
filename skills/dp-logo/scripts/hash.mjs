@@ -1,32 +1,31 @@
-// Builds a full logo set: a deterministic hashvatar avatar (https://www.hashvatar.com/) as the
-// background, with a shapes.gallery shape on top as the logo. The same string always gives the same avatar.
+// The hashvatar style: builds a full logo set with a deterministic hashvatar avatar
+// (https://www.hashvatar.com/) as the background and a shapes.gallery shape on top as the logo.
+// The same string always gives the same avatar.
 //
-//   node build.mjs <logo.json> [--out <folder>]
+//   node hash.mjs <logo.json> [--out <folder>]
 //
 // Config: { name, hash?, mode?: "gradient" | "dither", container?: "circle" | "squircle" | "square",
 //           shape?: <shapes.gallery number>, shapeScale?, shapeColor?, shapeTransform?,
 //           tones?: [hex...], cells?: number, tagline?, palette?: { fg, bg, dark: { fg, bg } }, themeColor?, out? }
 import { createCanvas } from '@napi-rs/canvas';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
-import opentype from 'opentype.js';
 import pngToIco from 'png-to-ico';
+import { createWriter, finish, lockupSvg, ogImage, writeAppIcons, writeWebFiles } from './export.mjs';
+import { contrast, hexRgb, loadFont, png, shapeBody, svgDoc, textPath } from './lib.mjs';
 
 // hashvatar draws on an HTML canvas. Give it a Node canvas instead.
 globalThis.document ??= { createElement: () => createCanvas(1, 1) };
 const { renderHashvatar, hashToColors, oklchToHex } = await import('hashvatar');
 
-const HERE = dirname(fileURLToPath(import.meta.url));
 const VB = 256; // every mark uses viewBox 0 0 256 256, the same as the shapes.gallery shapes
 
 // --- Config ---------------------------------------------------------------------------
 const args = process.argv.slice(2);
 const cfgFile = args.find((a) => a.endsWith('.json'));
 if (!cfgFile) {
-  console.error('usage: node build.mjs <logo.json> [--out <folder>]');
+  console.error('usage: node hash.mjs <logo.json> [--out <folder>]');
   process.exit(2);
 }
 const cfg = JSON.parse(readFileSync(cfgFile, 'utf8'));
@@ -45,41 +44,6 @@ const tones = cfg.tones;
 const cells = cfg.cells ?? 20;
 
 // --- Helpers --------------------------------------------------------------------------
-const fonts = new Map();
-function loadFont(path, weight = 600) {
-  const file = path ?? join(HERE, 'node_modules/@fontsource/inter/files', `inter-latin-${weight}-normal.woff`);
-  if (!fonts.has(file)) {
-    const buf = readFileSync(file);
-    fonts.set(file, opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)));
-  }
-  return fonts.get(file);
-}
-// Glyph-by-glyph layout with kerning; opentype.js shaping fails on Inter's ccmp lookups.
-function textPath(font, text, x, y, size, letterSpacing = 0) {
-  const scale = size / font.unitsPerEm;
-  const glyphs = [...text].map((ch) => font.charToGlyph(ch));
-  let cursor = x;
-  const parts = [];
-  glyphs.forEach((g, i) => {
-    parts.push(g.getPath(cursor, y, size).toPathData(2));
-    const last = i === glyphs.length - 1;
-    cursor += (g.advanceWidth + (last ? 0 : font.getKerningValue(g, glyphs[i + 1]))) * scale + (last ? 0 : letterSpacing * size);
-  });
-  return { d: parts.join(' '), width: cursor - x };
-}
-const svgDoc = (w, h, body) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
-const png = (svg, width) =>
-  new Resvg(svg, { fitTo: { mode: 'width', value: width }, font: { loadSystemFonts: false } }).render().asPng();
-function contrast(a, b) {
-  const lum = (hex) => {
-    const [r, g, bl] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-  };
-  const [l1, l2] = [lum(a), lum(b)].sort((x, y) => y - x);
-  return Math.round(((l1 + 0.05) / (l2 + 0.05)) * 100) / 100;
-}
 const hex = (r, g, b) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
 
 // --- The avatar -----------------------------------------------------------------------
@@ -144,13 +108,7 @@ function containerElement(fill) {
   }
   throw new Error(`container must be circle, squircle or square, got ${container}`);
 }
-const SHAPE_BODY = (() => {
-  if (shape === null) return null;
-  const cache = join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'dp-logo', 'shapes');
-  const file = join(cache, `shape-${shape}.svg`);
-  if (!existsSync(file)) throw new Error(`${file} is missing. Run the dp-logo skill's scripts/shapes.mjs first.`);
-  return readFileSync(file, 'utf8').replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-})();
+const SHAPE_BODY = shape === null ? null : shapeBody(shape);
 /** The logo shape in one color, centered at `k` of the 256 box. `shapeTransform` (for example a rotation) changes it first. */
 function placedShape(k, fill) {
   if (!SHAPE_BODY) return '';
@@ -200,7 +158,7 @@ const themeColor = cfg.themeColor ?? colors[0];
 const lumOf = (r, g, b) => [r, g, b].map((v) => v / 255)
   .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
   .reduce((acc, c, i) => acc + c * [0.2126, 0.7152, 0.0722][i], 0);
-const lumHex = (h) => lumOf(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+const lumHex = (h) => lumOf(...hexRgb(h));
 const ratio = (l1, l2) => (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 // The logo shape's color: the paper or the ink color, whichever stands out more from the avatar pixels
 // under the shape. The score is the contrast that 90% of those pixels reach.
@@ -267,9 +225,7 @@ const contrastReport = [
 });
 
 // --- Write the files ------------------------------------------------------------------
-mkdirSync(join(OUT, 'svg'), { recursive: true });
-const files = [];
-const write = (name, data) => { writeFileSync(join(OUT, name), data); files.push(name); };
+const { write, files } = createWriter(OUT);
 const nameFont = loadFont(cfg.font ? join(baseDir, cfg.font) : undefined, 600);
 const regFont = loadFont(undefined, 400);
 
@@ -277,14 +233,7 @@ write('svg/mark.svg', markSvg(1024));
 write('svg/mark-black.svg', markSvg(1024, '#000000'));
 write('svg/mark-white.svg', markSvg(1024, '#ffffff'));
 
-const lockup = (colors) => {
-  const H = 200, size = 120;
-  const capH = (nameFont.tables.os2?.sCapHeight ?? nameFont.unitsPerEm * 0.72) / nameFont.unitsPerEm;
-  const t = textPath(nameFont, cfg.name, 0, 0, size, -0.01);
-  const gap = H * 0.32;
-  const w = Math.ceil(H + gap + t.width + 4);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${H}">${nestMark(0, 0, H)}<path transform="translate(${H + gap} ${H / 2 + (capH * size) / 2})" d="${t.d}" fill="${colors.fg}"/></svg>`;
-};
+const lockup = (colors) => lockupSvg({ font: nameFont, name: cfg.name, fg: colors.fg, nestMark });
 write('svg/lockup.svg', lockup(pal));
 write('svg/lockup-dark.svg', lockup(pal.dark));
 
@@ -305,51 +254,13 @@ const tiledMark = (px) =>
 }
 write('favicon.ico', await pngToIco([16, 32, 48].map((px) => png(favTile ? tiledMark(px) : svgDoc(px, px, nestMark(0, 0, px)), px))));
 
-write('apple-touch-icon.png', png(tile(180), 180)); // opaque; iOS rounds the corners
-write('icon-192.png', png(tile(192), 192));
-write('icon-512.png', png(tile(512), 512));
-write('icon-mask.png', png(tile(512, Math.min(shapeScale, 0.5)), 512)); // the logo shape stays inside the 80% safe circle
-write('app-icon-1024.png', png(tile(1024), 1024)); // App Store: opaque, square corners
-write('social-avatar.png', png(tile(400, Math.min(shapeScale, 0.55)), 400)); // survives a circle crop
-
-{ // Open Graph image (1200x630)
-  const W = 1200, H = 630, M = 96, size = 168;
-  let nameSize = 88;
-  let t = textPath(nameFont, cfg.name, 0, 0, nameSize, -0.015);
-  const maxW = W - M * 2 - size - 64;
-  if (t.width > maxW) { nameSize = Math.floor((nameSize * maxW) / t.width); t = textPath(nameFont, cfg.name, 0, 0, nameSize, -0.015); }
-  const tag = cfg.tagline ? textPath(regFont, cfg.tagline, 0, 0, 32) : null;
-  const top = (H - (nameSize * 0.72 + (tag ? 28 + 32 * 0.72 : 0))) / 2;
-  const tx = M + size + 64;
-  let body = `<rect width="${W}" height="${H}" fill="${pal.bg}"/>${nestMark(M, (H - size) / 2, size)}`;
-  body += `<path transform="translate(${tx} ${top + nameSize * 0.72})" d="${t.d}" fill="${pal.fg}"/>`;
-  if (tag) body += `<path transform="translate(${tx} ${top + nameSize * 0.72 + 28 + 32 * 0.72})" d="${tag.d}" fill="${pal.fg}" fill-opacity="0.62"/>`;
-  write('og-image.png', png(svgDoc(W, H, body), W));
-}
-
-write('manifest.webmanifest', JSON.stringify({
-  name: cfg.name,
-  short_name: cfg.name,
-  icons: [
-    { src: '/icon-192.png', type: 'image/png', sizes: '192x192' },
-    { src: '/icon-512.png', type: 'image/png', sizes: '512x512' },
-    { src: '/icon-mask.png', type: 'image/png', sizes: '512x512', purpose: 'maskable' },
-  ],
-  theme_color: themeColor,
-  background_color: pal.bg,
-  display: 'standalone',
-}, null, 2));
-write('head.html', [
-  '<link rel="icon" href="/favicon.ico" sizes="32x32">',
-  '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
-  '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
-  '<link rel="manifest" href="/manifest.webmanifest">',
-  `<meta name="theme-color" content="${themeColor}">`,
-  '<meta property="og:image" content="https://<your-domain>/og-image.png">',
-  '<meta property="og:image:width" content="1200">',
-  '<meta property="og:image:height" content="630">',
-  '<meta name="twitter:card" content="summary_large_image">',
-].join('\n') + '\n');
+writeAppIcons(write, {
+  tile: (px) => tile(px),
+  mask: (px) => tile(px, Math.min(shapeScale, 0.5)), // the logo shape stays inside the 80% safe circle
+  social: (px) => tile(px, Math.min(shapeScale, 0.55)),
+});
+write('og-image.png', ogImage({ nameFont, tagFont: regFont, name: cfg.name, tagline: cfg.tagline, fg: pal.fg, bg: pal.bg, nestMark }));
+writeWebFiles(write, { name: cfg.name, themeColor, bg: pal.bg });
 
 { // Preview board: one column with every check.
   const W = 420, X = 20, IW = W - 40, GRAY = '#8a8a8a';
@@ -403,6 +314,7 @@ write('head.html', [
   write('preview.png', png(svgDoc(W, y + 16, `<rect width="${W}" height="${y + 16}" fill="#fff"/>${s}`), W * 2));
 }
 
-const report = { name: cfg.name, hash, mode, container, shape, shapeScale, shapeColor, shapeTransform: cfg.shapeTransform ?? null, tones: tones ?? null, avatarColors: colors, palette: pal, themeColor, faviconTile: favTile, out: OUT, contrast: contrastReport, files };
-write('report.json', JSON.stringify(report, null, 2));
-console.log(JSON.stringify({ out: OUT, files: files.length, contrastFailures: contrastReport.filter((r) => !r.ok) }, null, 2));
+finish({
+  write, files, out: OUT,
+  report: { name: cfg.name, hash, mode, container, shape, shapeScale, shapeColor, shapeTransform: cfg.shapeTransform ?? null, tones: tones ?? null, avatarColors: colors, palette: pal, themeColor, faviconTile: favTile, out: OUT, contrast: contrastReport, files },
+});

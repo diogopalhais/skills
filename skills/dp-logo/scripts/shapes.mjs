@@ -5,12 +5,11 @@
 //   node shapes.mjs --refresh  -> downloads the set again
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadFont, png, svgDoc, textPath } from './lib.mjs';
+import { loadFont, png, SHAPE_CACHE as CACHE, svgDoc, textPath } from './lib.mjs';
 
 const ZIP_URL = 'https://framerusercontent.com/assets/4sPcycMSQHlrtNTStxvoTt4Xd7g.zip';
-const CACHE = join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'dp-logo', 'shapes');
 const refresh = process.argv.includes('--refresh');
 
 if (refresh) rmSync(CACHE, { recursive: true, force: true });

@@ -30,10 +30,10 @@
     {
       "name": "dp-design",
       "source": "./",
-      "description": "Experimental: design a minimal logo and export every icon and image file a project needs.",
+      "description": "Experimental: design a minimal logo, from shapes or a hashvatar, and export every icon and image file a project needs.",
       "category": "design",
       "strict": false,
-      "skills": ["./skills/dp-logo", "./skills/dp-logo-hash"]
+      "skills": ["./skills/dp-logo"]
     }
   ]
 }

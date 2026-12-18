@@ -1,5 +1,6 @@
 // Shared helpers for the dp-logo scripts: fonts, text to paths, mark loading, rendering, contrast.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
@@ -7,6 +8,16 @@ import opentype from 'opentype.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const INTER = (w) => join(HERE, 'node_modules/@fontsource/inter/files', `inter-latin-${w}-normal.woff`);
+
+/** Where shapes.mjs keeps the shapes.gallery set: a local cache, never the repo or the project. */
+export const SHAPE_CACHE = join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'dp-logo', 'shapes');
+
+/** The drawing elements of shapes.gallery shape n, with fill="FG" tokens. */
+export function shapeBody(n) {
+  const file = join(SHAPE_CACHE, `shape-${n}.svg`);
+  if (!existsSync(file)) throw new Error(`${file} is missing. Run scripts/shapes.mjs first.`);
+  return readFileSync(file, 'utf8').replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+}
 
 const fontCache = new Map();
 /** Loads a font file (TTF, OTF or WOFF). With no path, loads Inter at the given weight. */
@@ -67,12 +78,17 @@ export function png(svg, width) {
   return new Resvg(svg, { fitTo: { mode: 'width', value: width }, font: { loadSystemFonts: false } }).render().asPng();
 }
 
+/** A hex color (#rgb or #rrggbb) as [r, g, b], each 0 to 255. */
+export function hexRgb(hex) {
+  const n = hex.replace('#', '');
+  const full = n.length === 3 ? [...n].map((c) => c + c).join('') : n;
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+}
+
 /** WCAG 2 contrast ratio between two hex colors. */
 export function contrast(a, b) {
   const lum = (hex) => {
-    const n = hex.replace('#', '');
-    const full = n.length === 3 ? [...n].map((c) => c + c).join('') : n;
-    const [r, g, bl] = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255)
+    const [r, g, bl] = hexRgb(hex).map((v) => v / 255)
       .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
   };
