@@ -6,10 +6,10 @@
     {
       "name": "dp-dev",
       "source": "./",
-      "description": "Day-to-day dev work: take a ticket to review, review a pull request with evidence, list the PRs that wait on you, build interfaces to a set of taste rules, and write a project README.",
+      "description": "Day-to-day dev work: take a ticket to review, review a pull request with evidence, list the PRs that wait on you, build interfaces to a set of taste rules, write a project README, and add small moments of delight to a product.",
       "category": "development",
       "strict": false,
-      "skills": ["./skills/dp-task", "./skills/dp-review-pr", "./skills/dp-outstanding-prs", "./skills/dp-taste", "./skills/dp-readme"]
+      "skills": ["./skills/dp-task", "./skills/dp-review-pr", "./skills/dp-outstanding-prs", "./skills/dp-taste", "./skills/dp-readme", "./skills/dp-whimsy"]
     },
     {
       "name": "dp-tools",

@@ -13,6 +13,7 @@
 - [**dp-outstanding-prs**](skills/dp-outstanding-prs/SKILL.md) <img alt="stable" src="https://shieldcn.dev/badge/stable.svg?size=xs&logo=ri:RiCircleFill&logoColor=2ea44f&variant=secondary&mode=dark"> Lists the open PRs, in any repo, that wait on you.
 - [**dp-taste**](skills/dp-taste/SKILL.md) <img alt="experimental" src="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=dark"> Rules for how interfaces look, move and behave, applied while building and checked in reviews. You add rules over time.
 - [**dp-readme**](skills/dp-readme/SKILL.md) <img alt="experimental" src="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=dark"> Writes a project README that is short and correct, with shieldcn badges, and checks it as GitHub shows it.
+- [**dp-whimsy**](skills/dp-whimsy/SKILL.md) <img alt="experimental" src="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=dark"> Proposes small moments of delight for a product, such as empty states, a 404 or a success line, and builds only the ones you pick.
 
 ### Small tools for the agent
 
