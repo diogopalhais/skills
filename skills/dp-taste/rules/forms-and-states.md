@@ -39,6 +39,11 @@ Except: actions that cannot be reversed or that affect other people, such as sen
 
 Source: AG 65
 
+### Toasts
+A toast's dismiss timer pauses while the tab is hidden (`visibilitychange`) and while the pointer is over the stack. Fill the gaps between stacked toasts with hit area, so moving the pointer from one toast to the next does not count as leaving.
+
+Source: EK
+
 ### Loading
 Show a loading indicator only after about 300ms, then keep it for at least about 500ms, so fast responses show nothing and slow ones do not flicker. For content, show a skeleton shaped like the result.
 

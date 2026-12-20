@@ -37,6 +37,7 @@ Read the files that match the work. A change to a button needs `layout.md` and `
 - Read the matching rule files before you write UI code, and apply the rules without listing them.
 - Mention a rule only when it explains a choice that looks odd, such as a 3px optical offset or a missing animation.
 - Before you report the work done, look at it in a browser if a dev server runs: at desktop width, at 320px, and in dark mode if the product has one.
+- Before you report motion done, watch it at 25% speed in the DevTools Animations panel.
 
 ## Reviewing
 
@@ -75,3 +76,4 @@ Source: AG 14, own
 
 - **AG n:** lesson n of Ashish Gogula's "Short lessons in UI taste", https://www.ashishgogula.in/taste. Each lesson has an interactive demo that compares two versions.
 - **own:** added from practice and accepted by me. An "Except" line marked "own" next to an AG source is an exception I added to that lesson.
+- **EK:** Emil Kowalski, from "Why your UI feels cheap" (Icons on Craft).

@@ -6,14 +6,26 @@ Hover changes the background or text colour, such as a 4 to 6% tint, not the opa
 Source: AG 62
 
 ### Hover only where it exists
-Put hover styles inside `@media (hover: hover)`, so a tap on a touch screen does not leave an element stuck in its hover state. (Tailwind v4 does this by default.)
+Put hover styles inside `@media (hover: hover) and (pointer: fine)`, so a tap on a touch screen does not leave an element stuck in its hover state. Tailwind v4's `hover:` checks only `(hover: hover)`, so override it:
 
-Source: own
+```css
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+```
+
+Source: own, EK
 
 ### Hover intent
 A menu that opens on hover opens after about 70ms and closes after about 160ms. Once one menu is open, moving to the next one switches at once.
 
-Source: AG 56
+Tooltips work the same way. The first tooltip waits about 500ms before it opens, so passing over it does nothing. Once one is open, nearby tooltips open at once, with no delay and no animation. (500ms is own)
+
+Source: AG 56, EK
 
 ### Open on press
 A menu opens on pointer down, not on release. On touch screens, open on tap, so that scrolling does not open it. From the keyboard, Enter, Space and the arrow keys open it.
@@ -50,9 +62,9 @@ Except: when the element can also be clicked or sits in a scrolling area, start 
 Source: AG 60
 
 ### Keeping hold
-A drag ends when the pointer is released, not when it leaves the element. Call `setPointerCapture` on pointer down.
+A drag ends when the pointer is released, not when it leaves the element. Call `setPointerCapture` on pointer down. Once a drag starts, follow only the pointer that started it (match its `pointerId`) and ignore other fingers, so a second touch does not make the element jump.
 
-Source: AG 72
+Source: AG 72, EK
 
 ### Rubber band
 Past its limit, a dragged element slows down but never stops dead. It follows about 55% of the pull at first, and less as the pull grows.
@@ -63,6 +75,11 @@ Source: AG 66
 On release, move the element to where the throw would land, not to where the finger stopped. Project the distance from the release speed with a friction of about 0.998 per ms (1000px/s coasts about 500px).
 
 Source: AG 67
+
+### Dismiss on flick
+A drawer or sheet closes when it is released faster than about 0.11px/ms, or dragged past about 25% of its height. Otherwise it springs back. (25% is own)
+
+Source: EK
 
 ### Click sound
 A click sound lasts 5 to 15ms. Interface sounds are off by default, or follow a mute setting. (own)
