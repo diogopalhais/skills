@@ -22,10 +22,10 @@
     {
       "name": "dp-media",
       "source": "./",
-      "description": "Media generation: website videos and logos. Experimental.",
+      "description": "Branding and media: names, logos and website videos. Experimental.",
       "category": "design",
       "strict": false,
-      "skills": ["./skills/dp-site-video", "./skills/dp-logo"]
+      "skills": ["./skills/dp-site-video", "./skills/dp-logo", "./skills/dp-name"]
     },
     {
       "name": "dp-audit",

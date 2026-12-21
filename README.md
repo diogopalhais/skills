@@ -19,10 +19,11 @@
 
 - [**dp-x-post**](skills/dp-x-post/SKILL.md) <img alt="stable" src="https://shieldcn.dev/badge/stable.svg?size=xs&logo=ri:RiCircleFill&logoColor=2ea44f&variant=secondary&mode=dark"> Reads an X post from a pasted link as plain text.
 
-### Media generation
+### Branding and media
 
 - [**dp-site-video**](skills/dp-site-video/SKILL.md) <img alt="experimental" src="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=dark"> Records a website's animations as a smooth 60 fps video.
 - [**dp-logo**](skills/dp-logo/SKILL.md) <img alt="experimental" src="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=dark"> Designs a logo from shapes or a hashvatar, and exports every icon a project needs.
+- [**dp-name**](skills/dp-name/SKILL.md) <img alt="experimental" src="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=dark"> Brainstorms oblique, whimsical names for a project or dev tool, tests each one, and checks registries and domains for your favourites.
 
 ### Website and app audits
 
