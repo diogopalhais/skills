@@ -22,7 +22,7 @@
 ### Branding and media
 
 - [**dp-site-video**](skills/dp-site-video/SKILL.md) <img alt="experimental" src="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=dark"> Records a website's animations as a smooth 60 fps video.
-- [**dp-logo**](skills/dp-logo/SKILL.md) <img alt="experimental" src="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=dark"> Designs a logo from shapes or a hashvatar, and exports every icon a project needs.
+- [**dp-logo**](skills/dp-logo/SKILL.md) <img alt="experimental" src="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=dark"> Designs a logo from shapes, a hashvatar, flat blocks on a grid like a Japanese character, or a soft matte 3D icon, and exports every icon a project needs.
 - [**dp-name**](skills/dp-name/SKILL.md) <img alt="experimental" src="https://shieldcn.dev/badge/experimental.svg?size=xs&logo=ri:RiCircleFill&logoColor=d4a72c&variant=secondary&mode=dark"> Brainstorms oblique, whimsical names for a project or dev tool, tests each one, and checks registries and domains for your favourites.
 
 ### Website and app audits
@@ -56,6 +56,7 @@ Some skills need `gh`, `jq`, Node.js or `ffmpeg`. Each skill's page says which, 
 - **Third-party material:**
   - [shapes.gallery](https://www.shapes.gallery/) shapes by Monika Michalczyk (`dp-logo`). No license is stated, so they stay in a local cache. Ask the author before commercial use.
   - [hashvatar](https://www.hashvatar.com/) by Médhy Chabour (`dp-logo`), MIT license.
+  - [Nippon Colors](https://nipponcolors.com/) (`dp-logo`): the names and values of a few traditional Japanese colours.
   - The [specification.website](https://specification.website) checklist by Joost de Valk (`dp-website-check`).
   - [x.txt.mn](https://x.txt.mn/), a public service that returns X posts as text (`dp-x-post`).
   - [Short lessons in UI taste](https://www.ashishgogula.in/taste) by Ashish Gogula (`dp-taste`). The rules restate its lessons in my own words and credit each one by number.
